@@ -1,0 +1,161 @@
+import { useState, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+
+export default function TetanusQuiz() {
+  const [answers, setAnswers] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+  const [time, setTime] = useState(0)
+  const [startTime, setStartTime] = useState(null)
+  const [endTime, setEndTime] = useState(null)
+
+  useEffect(() => {
+    setStartTime(Date.now())
+    const timer = setInterval(() => setTime(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const getTimeTaken = () => {
+    const end = endTime || Date.now()
+    const totalSeconds = Math.floor((end - startTime) / 1000)
+    const minutes = Math.floor(totalSeconds / 60)
+    const seconds = totalSeconds % 60
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`
+  }
+
+  const handleChange = (id, value) => setAnswers({ ...answers, [id]: value })
+  const handleSubmit = () => {
+    setSubmitted(true)
+    setEndTime(Date.now())
+  }
+
+  const correctMatch = (answer, correct) => {
+    const user = answer?.toLowerCase().trim()
+    const options = correct.split(' OR ').map(o => o.toLowerCase().trim())
+    return options.includes(user)
+  }
+
+  const questions = [
+    { id: 1, type: 'mcq', section: 'Questions 1 – 6', question: '1. the type of injuries that may lead to tetanus?', options: ['A', 'B', 'C', 'D'], correct: 'B', extract: 'A TETANUS-PRONE WOUND IS... any wound or burn where there has been contact with soil or organic matter... any wound containing foreign bodies... any wound from compound fractures. (Text B)' },
+    { id: 2, type: 'mcq', section: 'Questions 1 – 6', question: '2. signs that a patient may have tetanus?', options: ['A', 'B', 'C', 'D'], correct: 'A', extract: 'Early symptoms of tetanus include painful muscle contractions that begin in the jaw (lock jaw)... (Text A)' },
+    { id: 3, type: 'mcq', section: 'Questions 1 – 6', question: '3. how to decide whether a tetanus vaccine is necessary?', options: ['A', 'B', 'C', 'D'], correct: 'C', extract: 'Immunisation Status... Reinforcing dose and further doses to complete recommended schedule... Yes (opposite limb to vaccine). (Text C)' },
+    { id: 4, type: 'mcq', section: 'Questions 1 – 6', question: '4. an alternative name for tetanus?', options: ['A', 'B', 'C', 'D'], correct: 'A', extract: 'Tetanus (sometimes called lock-jaw) is a disease caused by the bacteria Clostridium tetani. (Text A)' },
+    { id: 5, type: 'mcq', section: 'Questions 1 – 6', question: '5. possible side-effects of a particular tetanus medication?', options: ['A', 'B', 'C', 'D'], correct: 'D', extract: 'Adverse reactions – Local: pain, erythema, induration (Arthus-type reaction). General: pyrexia, hypotonic-hyporesponsive episode, persistent crying. (Text D)' },
+    { id: 6, type: 'mcq', section: 'Questions 1 – 6', question: '6. other conditions which are associated with tetanus?', options: ['A', 'B', 'C', 'D'], correct: 'A', extract: 'Complications include pneumonia, broken bones (from the muscle spasms), respiratory failure and cardiac arrest. (Text A)' },
+
+    { id: 7, type: 'fill', section: 'Questions 7 – 13', question: '7. If a patient has been touching ______ or earth, they are more susceptible to tetanus.', correct: 'organic matter', extract: '...contact with soil or organic matter which is likely to harbour tetanus organisms. (Text B)' },
+    { id: 8, type: 'fill', section: 'Questions 7 – 13', question: '8. Any ______ lodged in the site of an injury will increase the likelihood of tetanus.', correct: 'foreign bodies', extract: '...any wound containing foreign bodies... (Text B)' },
+    { id: 9, type: 'fill', section: 'Questions 7 – 13', question: '9. Patients with ______ fractures are prone to tetanus.', correct: 'compound', extract: '...any wound from compound fractures. (Text B)' },
+    { id: 10, type: 'fill', section: 'Questions 7 – 13', question: '10. Delaying surgery on an injury or burn by more than ______ increases the probability of tetanus.', correct: '6 hours', extract: '...any wound or burn that requires surgical intervention that is delayed for >6 hours. (Text B)' },
+    { id: 11, type: 'fill', section: 'Questions 7 – 13', question: '11. If a burns patient has been diagnosed with ______ they are more liable to contract tetanus.', correct: 'systemic sepsis', extract: '...any wound or burn in patients who have systemic sepsis. (Text B)' },
+    { id: 12, type: 'fill', section: 'Questions 7 – 13', question: '12. A patient who is ______ or a regular recreational drug user will be at greater risk of tetanus.', correct: 'immunosuppressed', extract: 'Immunosuppressed patients may not be adequately protected against tetanus... (Text B)' },
+    { id: 13, type: 'fill', section: 'Questions 7 – 13', question: '13. Clean the wound thoroughly and prescribe ______ if necessary, followed by tetanus vaccine and HTIG as appropriate.', correct: 'antibiotics', extract: 'Thorough cleaning of the wound is essential... and appropriate antibiotics should be prescribed. (Text C)' },
+
+    { id: 14, type: 'short', section: 'Questions 14 – 20', question: '14. Where will a patient suffering from tetanus first experience muscle contractions?', correct: 'in the jaw', extract: 'Painful muscle contractions that begin in the jaw (lock jaw). (Text A)' },
+    { id: 15, type: 'short', section: 'Questions 14 – 20', question: '15. What can muscle spasms in tetanus patients sometimes lead to?', correct: 'broken bones', extract: 'Complications include pneumonia, broken bones (from the muscle spasms)... (Text A)' },
+    { id: 16, type: 'short', section: 'Questions 14 – 20', question: '16. If you test for tetanus using a spatula, what type of reaction will confirm the condition?', correct: 'bite reflex', extract: 'Touching the back of the pharynx with a spatula elicits a bite reflex in tetanus, instead of a gag reflex. (Text A)' },
+    { id: 17, type: 'short', section: 'Questions 14 – 20', question: '17. How many times will you have to vaccinate a patient who needs a full course of tetanus vaccine?', correct: '5 times OR five times', extract: 'Has received a total of 5 doses of vaccine at appropriate intervals. (Text C)' },
+    { id: 18, type: 'short', section: 'Questions 14 – 20', question: '18. What should you give a drug user if you’re uncertain of their vaccination history?', correct: 'booster dose OR booster doses', extract: 'Booster doses should be given if there is any doubt about their immunisation status. (Text B)' },
+    { id: 19, type: 'short', section: 'Questions 14 – 20', question: '19. What size of needle should you use to inject HTIG?', correct: '23 gauge', extract: 'HTIG should be administered slowly, using a 23 gauge needle. (Text D)' },
+    { id: 20, type: 'short', section: 'Questions 14 – 20', question: '20. What might a patient who experienced an adverse reaction to HTIG be unable to stop doing?', correct: 'crying', extract: 'Adverse reactions... persistent crying. (Text D)' }
+  ]
+
+  const score = questions.reduce((acc, q) => {
+    if (correctMatch(answers[q.id], q.correct)) acc++
+    return acc
+  }, 0)
+
+  return (
+    <div className="bg-gray-50 min-h-screen text-gray-800">
+      <header className="bg-blue-900 text-white py-6 shadow-md">
+        <div className="max-w-5xl mx-auto px-6 flex justify-between items-center">
+          <h1 className="text-2xl font-semibold">OET Reading Exam - Part A Questions</h1>
+          {!submitted && <p className="text-lg font-medium">⏱️ Time: {getTimeTaken()}</p>}
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-6 py-8">
+        <section className="bg-white shadow rounded-lg p-6 mb-8">
+          <h2 className="text-lg font-bold text-blue-900 mb-2">📋 Instructions</h2>
+          <p className="font-semibold">TIME: 15 minutes</p>
+          <p className="text-gray-700 text-sm leading-relaxed mt-2">
+            Look at the four texts, A–D, in the separate Text Booklet.<br />
+            For each question, 1–20, look through the texts, A–D, to find the relevant information.<br />
+            Write your answers on the spaces provided in this Question Paper.<br />
+            Answer all the questions within the 15-minute time limit.<br />
+            Your answers should be correctly spelt.
+          </p>
+        </section>
+
+        <section className="bg-white shadow rounded-lg p-6 mb-8 text-center">
+          <h2 className="text-3xl font-bold text-blue-900 tracking-wide uppercase">TETANUS</h2>
+        </section>
+
+        {['Questions 1 – 6', 'Questions 7 – 13', 'Questions 14 – 20'].map((section) => (
+          <section key={section} className="bg-white shadow rounded-lg p-6 mb-8">
+            <h3 className="text-xl font-semibold text-blue-900 mb-2">{section}</h3>
+            {section === 'Questions 1 – 6' && (
+              <p className="italic text-sm text-gray-700 mb-4">
+                For each question, 1 – 6, decide which texts (A, B, C or D) the information comes from.<br />
+                You may use any letter more than once.<br /><br />
+                In which text can you find information about:
+              </p>
+            )}
+            {section === 'Questions 7 – 13' && (
+              <p className="italic text-sm text-gray-700 mb-4">
+                Complete each of the sentences, 7 – 13, with a word or short phrase from one of the texts.<br />
+                Each answer may include words, numbers or both.<br /><br />
+                Patients at increased risk of tetanus:
+              </p>
+            )}
+            {section === 'Questions 14 – 20' && (
+              <p className="italic text-sm text-gray-700 mb-4">
+                Answer each of the questions, 14 – 20, with a word or short phrase from one of the texts.<br />
+                Each answer may include words, numbers or both.
+              </p>
+            )}
+
+            {questions.filter((q) => q.section === section).map((q) => (
+              <div key={q.id} className="border rounded-md p-4 mb-4 hover:shadow-sm transition">
+                <p className="font-semibold mb-2">{q.question}</p>
+
+                {q.type === 'mcq' && (
+                  <div className="flex gap-3 mb-2">
+                    {q.options.map((opt) => (
+                      <Button key={opt} size="sm" variant={answers[q.id] === opt ? 'default' : 'outline'} onClick={() => handleChange(q.id, opt)} disabled={submitted}>{opt}</Button>
+                    ))}
+                  </div>
+                )}
+
+                {(q.type === 'fill' || q.type === 'short') && (
+                  <input type="text" className="border p-2 rounded w-full mt-2" placeholder="Type your answer" value={answers[q.id] || ''} onChange={(e) => handleChange(q.id, e.target.value)} disabled={submitted} />
+                )}
+
+                {submitted && (
+                  <div className="mt-2 text-sm">
+                    {correctMatch(answers[q.id], q.correct) ? (
+                      <p className="text-green-600 font-semibold">✅ Correct</p>
+                    ) : (
+                      <p className="text-red-600 font-semibold">❌ Incorrect — Correct answer: {q.correct}</p>
+                    )}
+                    <div className="mt-1 bg-gray-100 border-l-4 border-blue-400 p-2 italic text-gray-700">
+                      <strong>Extract:</strong> {q.extract}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+        ))}
+
+        {!submitted ? (
+          <div className="text-center"><Button onClick={handleSubmit}>Submit Answers</Button></div>
+        ) : (
+          <div className="text-center bg-white p-4 rounded-lg shadow">
+            <p className="text-xl font-bold text-blue-900">Your total score: {score} / {questions.length}</p>
+            <p className="text-gray-700 mt-1">⏱️ Time taken: {getTimeTaken()}</p>
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}
